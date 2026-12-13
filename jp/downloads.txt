@@ -1,0 +1,6 @@
+25bb75b70e387afaf5898e38bdd89c2754823ff19c8531e000b7271ab4c7389d runtime.tar.xz https://github.com/xichangyue/Wine_Azur/releases/download/v0.2.0-preview/Wine_Azur-Recovery-v0.2.0-preview.tar.xz
+fd14dd0cce5f27d6d25d0469a39305a88fa7f07a0dfab9afb852e285428ef88e overlay.tar.xz https://github.com/SELCORE/azur-promilia-launcher/releases/download/engine-dxmt-main-41cb137-p15/azur-engine-overlay-dxmt-main-41cb137-p15.tar.xz
+dde29b4fa4a6eabfb664838c807460e65746f590f1a51754a33d976763bb1e3f AZUPRO_JP_Gamelauncher-1.8.1-setup.exe https://launcher-pkg-azupro-jp.yo-star.com/install_pkg/game_launcher/AZUPRO_JP/AZUPRO_JP_Gamelauncher-1.8.1-setup.exe
+5371a5f49b393f5bf045bef4b72ad827a3f5eea5c5e7256155452af1e3f14134 AzurPromiliaEnglish.exe https://github.com/Lani27/azur-promilia-english-patch/releases/download/patcher-v0.6.36/AzurPromiliaEnglish.exe
+64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1 mesa.7z https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z
+9d28a0dbc5eed21b8fa37b66257ce1a127fac64428e4c3ff4485a372abbfc1f0 source.tar.xz https://github.com/xichangyue/Wine_Azur/releases/download/v0.2.0-preview/Wine-11.16-Azur-0.2.0-preview-source.tar.xz

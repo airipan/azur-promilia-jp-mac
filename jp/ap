@@ -1,0 +1,83 @@
+#!/bin/zsh
+set -eu
+umask 077
+here="${0:A:h}"
+root="${AP_HOME:-$HOME/Library/Application Support/AzurPromiliaJP}"
+[[ "$root" == /* ]] || { echo 'AP_HOME must be absolute'; exit 1; }
+export AP_HOME="$root" WINEPREFIX="$root/prefix"
+core="$root/Recovery"
+base="$core/runtime/Wine Devel.app/Contents/Resources/wine"
+wine="$base/bin/wine"
+c="$WINEPREFIX/drive_c"
+game="$c/YostarGames/AZUPRO_JP"
+patch="$c/EnglishPatch"
+stop() { print -u2 -r -- "$1"; exit 1; }
+idle() {
+  if ps -axo comm | grep -Ei '[A]zurPromilia(JP|English)[.]exe$|[A]ZUPRO_JP_Gamelauncher[.]exe$' >/dev/null; then
+    stop 'Close the game, patcher and Yostar launcher first.'
+  fi
+}
+case "${1:-help}" in
+  installer) exec "$here/fetch" installer ;;
+  setup)
+    [[ ! -e "$core" && ! -e "$WINEPREFIX" ]] || stop 'Existing setup found. Use init to retry Wine initialization.'
+    "$here/fetch" core
+    stage=$(mktemp -d "$root/setup.XXXXXX")
+    tar xf "$root/downloads/runtime.tar.xz" -C "$stage"
+    tar xf "$root/downloads/overlay.tar.xz" -C "$stage"
+    lib="$stage/Recovery/runtime/Wine Devel.app/Contents/Resources/wine/lib/wine"
+    for arch in x86_64-unix x86_64-windows i386-windows; do
+      cp "$stage/wine/lib/wine/$arch/"* "$lib/$arch/"
+    done
+    mv "$stage/Recovery" "$core"
+    exec "$here/ap" init ;;
+  init|import|play|hdr|english|check) ;;
+  *) echo 'Usage: ./jp/ap installer|setup|init|import [game directory]|play|hdr|english|check'; exit 2 ;;
+esac
+[[ -x "$wine" ]] || stop 'Run ./jp/ap setup first.'
+if [[ "$1" == check ]]; then
+  echo "Runtime ready in $core"
+  [[ -f "$game/AzurPromiliaJP.exe" ]] || stop 'Game missing. Run import.'
+  echo 'JP game found.'
+  exit 0
+fi
+idle
+source "$core/environment.sh"
+export WINE_AZUR_SEMAPHORE_REUSE=0
+if [[ "$1" == init ]]; then
+  "$wine" wineboot -u
+  "$wine" regedit /S "$core/fonts.reg"
+  "$wine" reg add 'HKCU\Software\Wine\Mac Driver' /v RetinaMode /t REG_SZ /d Y /f
+  "$base/bin/wineserver" -w
+  exit 0
+fi
+[[ -d "$c" ]] || stop 'Run init first.'
+if [[ "$1" == import ]]; then
+  src="${2:-$HOME/Library/Application Support/CrossOver/Bottles/AzurPromiliaJP/drive_c/YostarGames/AZUPRO_JP}"
+  [[ -f "$src/AzurPromiliaJP.exe" ]] || stop 'Pass the folder containing AzurPromiliaJP.exe.'
+  [[ ! -e "$game" ]] || stop 'Refusing to overwrite the imported game.'
+  mkdir -p "$c/YostarGames"
+  tmp=$(mktemp -d "$c/YostarGames/import.XXXXXX")
+  cp -cR "$src" "$tmp/AZUPRO_JP"
+  mv "$tmp/AZUPRO_JP" "$game"
+  rmdir "$tmp"
+  exit 0
+fi
+[[ -f "$game/AzurPromiliaJP.exe" ]] || stop 'Import your JP game first.'
+if [[ "$1" == english ]]; then
+  "$here/fetch" english
+  mkdir -p "$patch"
+  cd "$patch"
+  cp "$root/downloads/AzurPromiliaEnglish.exe" .
+  cp "$game/AzurPromiliaJP_Data/Plugins/x86_64/VuplexWebViewChromium/d3dcompiler_47.dll" .
+  "$core/bin/7zz" e -y "$root/downloads/mesa.7z" x64/opengl32.dll x64/libgallium_wgl.dll
+  export WINEDLLOVERRIDES='opengl32,d3dcompiler_47=n,b' GALLIUM_DRIVER=llvmpipe WINEDEBUG=-all
+  exec "$wine" "$patch/AzurPromiliaEnglish.exe" </dev/null >"$root/patcher.log" 2>&1
+fi
+cd "$game"
+export MTL_HUD_ENABLED=1 DXMT_LOG_LEVEL=error
+unset DXMT_AUTO_HDR
+if [[ "$1" == hdr ]]; then
+  export DXMT_AUTO_HDR=1 DXMT_AUTO_HDR_PEAK=3 DXMT_AUTO_HDR_SATURATION=1.1 DXMT_AUTO_HDR_PAPER_MIN=0.85
+fi
+exec "$wine" 'C:\YostarGames\AZUPRO_JP\AzurPromiliaJP.exe' -start=azurpromilia_launcher </dev/null >"$root/game.log" 2>&1

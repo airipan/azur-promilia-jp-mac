@@ -1,0 +1,55 @@
+#!/bin/zsh
+# Build an optional replacement for two Wine components, locally.
+set -eu
+umask 077
+here="${0:A:h}"
+root="${AP_HOME:-$HOME/Library/Application Support/AzurPromiliaJP}"
+[[ "$root" == /* ]] || exit 1
+lib="$root/Recovery/runtime/Wine Devel.app/Contents/Resources/wine/lib/wine/x86_64-unix"
+[[ -f "$lib/ntdll.so" && ! -e "$lib/stock" ]] || { echo 'Requires a fresh setup without a previous Game Mode build.'; exit 1; }
+if [[ -x /opt/homebrew/opt/bison/bin/bison ]]; then export PATH="/opt/homebrew/opt/bison/bin:$PATH"; fi
+bison --version | head -1 | grep -Eq ' [3-9]\.' || { echo 'Install Bison 3 with brew install bison'; exit 1; }
+"$here/fetch" build
+work=$(mktemp -d /tmp/apbuild.XXXXXXXX)
+echo "Build folder $work"
+mkdir "$work/src" "$work/build"
+tar xf "$root/downloads/source.tar.xz" -C "$work/src" --strip-components 1
+cd "$work/src/wine"
+# Adapt SELCORE's category declaration to Wine 11.16's Unix loader.
+python3 - <<'PY'
+from pathlib import Path
+def replace(name, old, new):
+    f = Path(name)
+    text = f.read_text()
+    if text.count(old) != 1:
+        raise SystemExit("Unexpected source version in " + name)
+    f.write_text(text.replace(old, new))
+replace("loader/wine_info.plist.in", "<key>LSUIElement</key>",
+        """<key>LSApplicationCategoryType</key><string>public.app-category.games</string>
+    <key>LSSupportsGameMode</key><true/>
+    <key>LSUIElement</key>""")
+replace("dlls/ntdll/unix/loader.c", 'wineloader = build_path( ntdll_dir, "wine" );',
+        'wineloader = build_path( ntdll_dir, "Azur Promilia.app/Contents/MacOS/wine" );')
+PY
+cd "$work/build"
+CC='clang -arch x86_64' CXX='clang++ -arch x86_64' ../src/wine/configure \
+  --build=x86_64-apple-darwin --host=x86_64-apple-darwin --enable-win64 \
+  --enable-archs=none --disable-tests --without-x --without-gstreamer \
+  --without-gnutls --without-freetype --without-sdl --without-vulkan
+make -j6 dlls/ntdll/ntdll.so loader/wine
+app="$lib/Azur Promilia.app/Contents"
+[[ ! -e "$app" ]] || exit 1
+export WINEPREFIX="$root/prefix"
+echo 'Waiting for Wine to exit. Close the game and patcher.'
+"$lib/../../../bin/wineserver" -w
+mkdir -p "$app/MacOS"
+cp loader/wine "$app/MacOS/"
+cp loader/wine_info.plist "$app/Info.plist"
+plutil -replace CFBundleIdentifier -string local.azurpromilia.jp.test "$app/Info.plist"
+plutil -replace CFBundleName -string 'Azur Promilia' "$app/Info.plist"
+ln -s ../../../ntdll.so "$app/MacOS/ntdll.so"
+mkdir "$lib/stock"
+cp "$lib/ntdll.so" "$lib/stock/"
+cp dlls/ntdll/ntdll.so "$lib/ntdll.new"
+mv "$lib/ntdll.new" "$lib/ntdll.so"
+echo 'Game Mode bundle installed. Check the Metal HUD while in fullscreen.'

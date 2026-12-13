@@ -1,79 +1,88 @@
-# 아주르 프로밀리아 런처 (맥용, 비공식)
+# Azur Promilia JP on Apple Silicon
 
-CrossOver 없이 무료 Wine과 DXMT로 넥슨 플러그와 아주르 프로밀리아(한국 PC판)를 Apple Silicon 맥에서 돌리는 런처예요.
+**Up to 90 FPS exploring and 60 FPS in fights** on one M5 Max MacBook Pro, running the Japanese Windows PC client locally. English text, macOS Game Mode and Auto HDR worked together. These are player observations, not guaranteed minimums.
 
-> **비공식 실험 프로젝트예요.** 넥슨, 만쥬, CodeWeavers와 관련이 없어요.
-> 넥슨은 macOS와 Wine을 지원하지 않아요. 계정 제재 등의 위험은 본인 책임이에요.
-> 넥슨 파일은 이 저장소에 없어요. 실행할 때 넥슨 공식 서버에서 받아요.
+[Install](#install-the-japanese-pc-client) · [Create an account](#create-or-link-a-jp-account) · [English patch](#play-in-english) · [Game Mode and HDR](#game-mode-and-auto-hdr) · [Benchmarks](jp/NOTES.md) · [Original Korean guide](README.ko.md)
 
-https://youtu.be/msRSRG-WunI
+This is an unofficial JP fork of [SELCORE's Korean launcher](https://github.com/SELCORE/azur-promilia-launcher). The JP commands live under **jp/**. The inherited Korean app, builds and Nexon instructions are for a different service. Skip them for JP.
 
-## 사양
+> [!WARNING]
+> Yostar provides the [official Windows launcher](https://azurpromilia.jp/PCdownload). Wine, custom runtimes and the optional fan translation are community tools. Playing or modifying files can carry account and security risks. Check the publisher's terms before proceeding. The scripts run third-party code with your macOS user's permissions. No game data, login credentials or prebuilt patched game are included.
 
-| 항목 | 조건 |
-|---|---|
-| 칩 | Apple Silicon (M1 이상). 인텔 맥은 안 돼요 |
-| macOS | 14 Sonoma 이상 |
-| 저장 공간 | 여유 약 110GB (외장 SSD로 옮길 수 있어요) |
-| 메모리 | 16GB 권장. 8GB는 끊김이 심할 수 있어요 |
+## Before you start
 
-| 맥 | 필드 | 전투 |
-|---|---|---|
-| M2 MacBook Air 16GB (실측) | 21~30 FPS | 10~21 FPS |
-| M5 Pro (실측) | 61~74 FPS | 30~45 FPS |
-| M5 Pro, DXMT 개발판 엔진 (실측) | 69 FPS 안팎 | 51~57 FPS |
+- Apple Silicon, macOS 26 or later per [Wine_Azur](https://github.com/xichangyue/Wine_Azur), Rosetta 2 and a working internet connection. Our test system ran macOS 27.2. Accept Apple's Rosetta prompt if shown.
+- The tested install route uses [CrossOver](https://www.codeweavers.com/crossover) for the official JP download. If you already have an up-to-date JP Windows installation you can import it directly.
+- Plan space for the game and a second working copy. APFS cloning can save space on the same volume. Updates and patching can increase usage.
+- Install Apple's Command Line Tools with `xcode-select --install` if Git is missing. Open Terminal and run the commands below from the same folder.
 
-M1, M2 같은 기본 칩은 플레이는 되지만 전투가 15 FPS 안팎이에요. 자세한 수치와 칩별 권장 설정은 [사양과 성능](docs/performance.md)에 있어요.
+```sh
+git clone --branch jp-mac https://github.com/airipan/azur-promilia-jp-mac.git
+cd azur-promilia-jp-mac
+```
 
-## 설치
+Prefer a ZIP? [Download the JP branch](https://github.com/airipan/azur-promilia-jp-mac/archive/refs/heads/jp-mac.zip), unpack it, type `cd ` in Terminal, drag the extracted folder into Terminal and press Return.
 
-1. [Releases](https://github.com/SELCORE/azur-promilia-launcher/releases)에서 `Azur-Promilia-Launcher.dmg`를 받아 열어요.
-2. `Azur Promilia Launcher`를 **응용 프로그램** 폴더로 끌어다 놓아요.
-3. 응용 프로그램 폴더에서 열어요. 처음에는 Apple 인증이 없어서 막혀요. **시스템 설정 > 개인정보 보호 및 보안** 맨 아래 **그래도 열기**를 한 번 눌러 주세요.
-4. **준비 시작**을 누르면 Wine, WebView2, 넥슨 플러그를 받아요 (5~10분).
-5. 넥슨 플러그에서 로그인하고 게임을 설치해요. 그다음부터는 런처의 **게임시작**만 누르면 돼요.
+## Install the Japanese PC client
 
-CrossOver에 받아 둔 게임이 있으면 다시 받지 않고 가져와요. 자세한 과정, 업데이트, 지우는 방법은 [쓰는 법](docs/usage.md)에 있어요.
+1. Run the following to download and verify the official Yostar installer. Open the printed downloads folder in Finder.
 
-## 기능
+   ```sh
+   ./jp/ap installer
+   open "$HOME/Library/Application Support/AzurPromiliaJP/downloads"
+   ```
 
-- **게임시작 한 번**으로 넥슨 플러그 로그인부터 게임 실행까지
-- **권장 설정 적용**: 맥 등급에 맞춰 FPS 고정, Retina, HDR을 정해 줘요
-- **그래픽**: Retina, HDR(베타), MetalFX 업스케일(베타), Metal HUD, 프레임 기록
-- **엔진 고르기**: 기본 / 저사양 / 시험 / DXMT 개발판 / D3DMetal(직접 받은 Apple GPTK)
-- **한글**: 게임 안 글꼴과 채팅 한글 입력
-- **파일 검사와 복구**, 외장 SSD로 설치 위치 옮기기, 런처 자동 업데이트
-- **굳음·충돌 대처**: 굳으면 끌지 묻고 자동으로 끄기, 충돌 위치 기록과 진단 보내기, 연달아 꺼지면 원인 짚기와 안전하게 켜기
-- **HTTP 프록시**: 게임 통신만 프록시로 보내기 (런처 자체는 그대로)
-- 게임 CPU·메모리·발열 표시, 플레이 시간 기록, 스크린샷(⌘⇧9), 굳은 게임 끄기(⌃⌥⌘G)
+2. In CrossOver create a Windows 10 64-bit bottle called **AzurPromiliaJP**. Use **Run Command → Browse** to select the downloaded setup EXE. Review the terms yourself. **インストール** means Install.
+3. Start Yostar's launcher, download the full JP game and keep the default game path `C:\YostarGames\AZUPRO_JP`. Wait until the download and verification finish. Close the launcher and exit the bottle.
+4. Run these one at a time. Setup downloads and verifies Wine_Azur and SELCORE DXMT, extracts them in a dedicated folder and initializes Wine. Import copies the game, leaving your CrossOver installation intact.
 
-업스케일과 DXMT 개발판은 M5 Pro 실제 게임에서 확인했어요. D3DMetal은 시험 창에서만 확인했어요. 설정 하나하나의 설명은 [설정](docs/settings.md)에 있어요.
+   ```sh
+   ./jp/ap setup
+   ./jp/ap import
+   ./jp/ap check
+   ./jp/ap play
+   ```
 
-## 문제가 생기면
+   For an existing installation elsewhere replace the import command with `./jp/ap import "/absolute/path/to/AZUPRO_JP"`. Pick the folder containing **AzurPromiliaJP.exe**. The script refuses to overwrite a previous import.
 
-1. 먼저 [알려진 문제](docs/known-issues.md)를 봐 주세요.
-2. 없으면 런처의 **문제 보고**를 눌러요. 상태와 로그가 클립보드에 복사되고 이슈 양식이 열려요. 로그인 토큰, 이메일, 사용자 이름은 자동으로 가려져요.
-3. 붙여 넣고(⌘V) 증상을 적어 [이슈](https://github.com/SELCORE/azur-promilia-launcher/issues)로 올려 주세요.
+5. Leave Terminal open. Let the game download its own updates. If it closes after an update, run `./jp/ap play` again. Wait for shader compilation. Reach the world in Japanese at least once before adding English.
 
-## 베타 테스터 모집
+## Create or link a JP account
 
-새 버전은 정식 배포 전에 베타 테스터분들께 먼저 드려요. 참여하려면 디스코드 `irxxoa`로 macOS 버전과 맥 기종을 적어 DM 주세요.
+1. Open the JP game. At the title screen choose **ログイン** (sign in). If you already have JP progress, use the same sign-in method and account. See the [official JP launch FAQ](https://home.azurpromilia.jp/news/5190).
+2. For a new account choose the Yostar ID email option when offered. Select **新規登録** (register) if shown. Enter an email address you control under **メールアドレス**.
+3. Request the email code with **送信** (send). Enter it under **認証コード** (verification code) in the official dialog. Follow the prompts, review the terms and confirm with **確定**. Labels may vary between launcher and game.
+4. If you started with another sign-in method, verify you're on the correct character before linking. The [official JP linking page](https://accountbind.azurpromilia.jp/) describes signing into the game account first and verifying your email. Linking and starting a fresh character are separate actions.
 
-## 더 보기
+Never send a login code, a Wine prefix or unredacted logs to anyone. This repo does not create accounts or automate verification.
 
-| 문서 | 내용 |
-|---|---|
-| [사양과 성능](docs/performance.md) | 실측 FPS, 칩 등급별 권장 설정 |
-| [쓰는 법](docs/usage.md) | 처음 실행, 폴더 구조, 업데이트, 제거 |
-| [설정](docs/settings.md) | 설정 설명, 설치 위치 옮기기, 빠른 작업 |
-| [터미널 명령어](docs/commands.md) | `azurctl.sh` 명령어 |
-| [알려진 문제](docs/known-issues.md) | 증상별 원인과 해결 |
-| [지금 상태](docs/status.md) | 되는 것과 확인한 환경 |
-| [빌드와 테스트](docs/development.md) | 앱과 런타임 직접 빌드 |
+## Play in English
 
-## 출처와 라이선스
+**Optional.** Close the game, Yostar launcher and any older patcher. Keep a clean copy and the patcher's recovery files. Read the [CPDD release notes](https://github.com/Lani27/azur-promilia-english-patch/releases/tag/patcher-v0.6.36) and confirm compatibility with your client version.
 
-- **Wine:** CodeWeavers가 공개한 [CrossOver 26.3 소스](https://media.codeweavers.com/pub/crossover/source/crossover-sources-26.3.0.tar.gz)에 패치([`runtime/patches/apply.py`](runtime/patches/apply.py))를 넣어 직접 빌드해요 (LGPL).
-- **DXMT:** [3Shain/dxmt v0.80](https://github.com/3Shain/dxmt/tree/v0.80)에 GPU 멈춤 수정([`runtime/patches/dxmt-apply.py`](runtime/patches/dxmt-apply.py))을 넣어 빌드해요 (LGPL).
-- **라이브러리:** GMP, Nettle, GnuTLS, FreeType. 정확한 출처는 런타임 안의 `SOURCES.txt`에 있어요.
-- **이 저장소:** 스크립트는 MIT 라이선스예요. 넥슨, 넥슨 플러그, 아주르 프로밀리아는 각 권리자의 상표이자 저작물이에요.
+```sh
+./jp/ap english
+```
+
+1. The helper downloads Lani27's patcher and Mesa, verifies both, and puts software OpenGL libraries next to the patcher only. It takes the compiler DLL from your own JP installation. Gameplay still uses Metal.
+2. Verify the target is **C:\YostarGames\AZUPRO_JP** in this prefix. If asked, select that folder. Click **Apply English** or **Apply translation** once. Leave optional mods off for the first run.
+3. Wait for success, close the patcher, then run `./jp/ap play`. Check the settings menu for English. If patching fails, keep the recovery files and review the [upstream instructions](https://github.com/Lani27/azur-promilia-english-patch) before retrying.
+
+## Game Mode and Auto HDR
+
+These work independently. For HDR, run `./jp/ap hdr` instead of `./jp/ap play`. Balanced Auto HDR expands SDR highlights on supported displays. Look for **Auto HDR room** under Custom Metrics. Available brightness changes with your display. This is a DXMT effect, not native game HDR.
+
+For Game Mode, close the game and patcher. The optional local build requires Xcode Command Line Tools, Python 3 and Bison 3. With [Homebrew](https://brew.sh/) installed, run once:
+
+```sh
+brew install bison
+./jp/game-mode
+```
+
+Then use `./jp/ap hdr` for both features. Select Full Screen in-game, focus the window and look for **Game Mode On** in the Metal HUD. macOS decides whether it activates. The scripts leave desktop resolution alone. The [technical notes](jp/NOTES.md) cover the build, rollback, game updates and diagnostics.
+
+## Credits and scope
+
+- [SELCORE](https://github.com/SELCORE/azur-promilia-launcher) for the launcher, Game Mode work, Auto HDR and development DXMT package. The original [MIT license](LICENSE) remains in this fork.
+- [Wine_Azur](https://github.com/xichangyue/Wine_Azur/releases/tag/v0.2.0-preview), [Wine](https://www.winehq.org/), [DXMT](https://github.com/3Shain/dxmt) and [Mesa for Windows](https://github.com/pal1000/mesa-dist-win) for compatibility and graphics.
+- [Lani27 and CPDD](https://github.com/Lani27/azur-promilia-english-patch) for the optional English translation. Downloaded components retain their own licenses. No affiliation with Manjuu, Yostar, Apple or CodeWeavers.

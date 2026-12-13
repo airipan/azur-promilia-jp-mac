@@ -1,0 +1,21 @@
+#!/bin/zsh
+set -eu
+umask 077
+here="${0:A:h}"
+root="${AP_HOME:-$HOME/Library/Application Support/AzurPromiliaJP}"
+mkdir -p "$root/downloads"
+cd "$root/downloads"
+while read -r digest file url; do
+  case "${1:-core}:$file" in
+    core:runtime*|core:overlay*|installer:AZUPRO*|english:Azur*|english:mesa*|build:source*|all:*) ;;
+    *) continue ;;
+  esac
+  if [[ ! -f "$file" ]]; then
+    temp=$(mktemp "$file.XXXXXX")
+    curl --proto '=https' --proto-redir '=https' --retry 2 -fLsS "$url" -o "$temp"
+    echo "$digest  $temp" | shasum -a 256 -c -
+    mv "$temp" "$file"
+  fi
+  echo "$digest  $file" | shasum -a 256 -c -
+done < "$here/downloads.txt"
+print -r -- "$PWD"
